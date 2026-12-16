@@ -1,0 +1,4 @@
+{
+    "name": "ItWillFit.Runtime",
+    "references": ["Unity.InputSystem", "UnityEngine.UI"]
+}

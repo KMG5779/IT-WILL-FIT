@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3812cf5d52b81624387419308ae08810, type: 3}
+  m_Name: Tire
+  m_EditorClassIdentifier: ItWillFit.Runtime::ItWillFit.CargoDefinition
+  dataId: tire
+  displayName: "\uD0C0\uC774\uC5B4"
+  prefab: {fileID: 1000, guid: c90bbbdde9050bd788fb630ace4d1229, type: 3}
+  initialValue: 150
+  maxHp: 200
+  impactResistance: 4.2
+  minimumImpulse: 8
+  damageMultiplier: 0.65

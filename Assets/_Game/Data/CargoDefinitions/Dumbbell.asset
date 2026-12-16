@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3812cf5d52b81624387419308ae08810, type: 3}
+  m_Name: Dumbbell
+  m_EditorClassIdentifier: ItWillFit.Runtime::ItWillFit.CargoDefinition
+  dataId: dumbbell
+  displayName: "\uB364\uBCA8"
+  prefab: {fileID: 1000, guid: dbff7c0fd981c476f732aa6f553ab4d0, type: 3}
+  initialValue: 80
+  maxHp: 250
+  impactResistance: 7
+  minimumImpulse: 12
+  damageMultiplier: 0.65

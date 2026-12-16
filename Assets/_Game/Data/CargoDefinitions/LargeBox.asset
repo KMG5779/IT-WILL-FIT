@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3812cf5d52b81624387419308ae08810, type: 3}
+  m_Name: LargeBox
+  m_EditorClassIdentifier: ItWillFit.Runtime::ItWillFit.CargoDefinition
+  dataId: large-box
+  displayName: "\uD070 \uBC15\uC2A4"
+  prefab: {fileID: 1000, guid: 7e7ad3aab4bbb4e751f37a24ca376a2c, type: 3}
+  initialValue: 100
+  maxHp: 80
+  impactResistance: 2
+  minimumImpulse: 5
+  damageMultiplier: 1

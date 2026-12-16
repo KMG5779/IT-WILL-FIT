@@ -1,0 +1,7 @@
+{
+    "name": "ItWillFit.EditModeTests",
+    "references": ["ItWillFit.Runtime"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}

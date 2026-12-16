@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3812cf5d52b81624387419308ae08810, type: 3}
+  m_Name: Refrigerator
+  m_EditorClassIdentifier: ItWillFit.Runtime::ItWillFit.CargoDefinition
+  dataId: refrigerator
+  displayName: "\uB0C9\uC7A5\uACE0"
+  prefab: {fileID: 1000, guid: 91a1dc7343a824a4bc953f985d82a8ea, type: 3}
+  initialValue: 1200
+  maxHp: 100
+  impactResistance: 4
+  minimumImpulse: 14
+  damageMultiplier: 1.15

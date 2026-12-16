@@ -1,0 +1,6 @@
+{
+    "name": "ItWillFit.PlayModeTests",
+    "references": ["ItWillFit.Runtime", "Unity.InputSystem", "UnityEngine.UI"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}
