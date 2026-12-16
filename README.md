@@ -5,7 +5,7 @@
 ![Unity](https://img.shields.io/badge/Unity-6000.3.30f1-222222?logo=unity)
 ![C%23](https://img.shields.io/badge/C%23-512BD4)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20x64-0078D4)
-![Version](https://img.shields.io/badge/Version-v0.1.2-555555)
+![Version](https://img.shields.io/badge/Version-v0.1.3-555555)
 ![Tests](https://img.shields.io/badge/Tests-74%2F74%20passed-22863A)
 
 **[Windows x64 다운로드 (v0.1.2)](https://github.com/KMG5779/IT-WILL-FIT/releases/tag/v0.1.2)** · [핵심 기술](#핵심-기술-구현) · [트러블슈팅](#트러블슈팅) · [테스트 결과](#테스트-및-검증)
@@ -23,7 +23,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 프로젝트 형태 | 개인 게임 개발 포트폴리오 (AI 코딩 도구 활용) |
-| 현재 버전 | v0.1.2 Hotfix / Portfolio Alpha |
+| 현재 버전 | v0.1.3 Naming Refactor / Portfolio Alpha |
 | 개발 환경 | Unity 6.3 LTS (6000.3.30f1), C# |
 | 렌더링 및 입력 | URP 17.3.0, Input System 1.20.1, uGUI |
 | 검증 환경 | Unity Test Framework 1.6.0, Windows x64 |
@@ -73,12 +73,12 @@
 
 ### 4. 적재 검증 및 업무 상태 관리
 
-관련 코드: [`DeliveryValidator`](Assets/_Game/Scripts/Gameplay/DeliveryValidator.cs) · [`PortfolioJob`](Assets/_Game/Scripts/Gameplay/PortfolioJob.cs) · [`PortfolioJobSettings`](Assets/_Game/Scripts/Gameplay/PortfolioJobSettings.cs)
+관련 코드: [`DeliveryValidator`](Assets/_Game/Scripts/Gameplay/DeliveryValidator.cs) · [`DeliveryJobController`](Assets/_Game/Scripts/Gameplay/DeliveryJobController.cs) · [`DeliveryJobSettings`](Assets/_Game/Scripts/Gameplay/DeliveryJobSettings.cs) · [`DeliveryHud`](Assets/_Game/Scripts/UI/DeliveryHud.cs)
 
 - 단순 Trigger 겹침으로 배송을 인정하지 않고, 각 화물의 Collider 전체 범위가 적재 볼륨 내부에 있는지 검사합니다.
 - BoxCollider의 중심과 축별 범위를 적재 볼륨의 로컬 좌표계로 변환하여 회전된 복합 화물을 검사합니다. 비박스 Collider는 월드 AABB를 투영하여 보수적으로 판정합니다.
 - 플레이어의 객실 외부 위치, 실제 문 닫힘, 화물 선속도 및 각속도 기준의 연속 1초 안정화를 확인한 후 결과를 확정합니다.
-- `PortfolioJobState`로 업무 흐름을 관리하고, `PortfolioSettlement` 읽기 전용 구조체로 배송 수, 보수, 손실 및 수리비를 결과에 보존합니다.
+- `DeliveryJobState`로 업무 흐름을 관리하고, `DeliverySettlement` 읽기 전용 구조체에 `DeliveryOutcome`과 배송 수, 보수, 손실 및 수리비를 보존합니다.
 
 ## 시스템 구조
 
@@ -86,7 +86,7 @@
 flowchart TD
     I[GameplayInput] --> M[FirstPersonMover]
     I --> G[CargoGrabber]
-    I --> J[PortfolioJob]
+    I --> J[DeliveryJobController]
     M --> G
     G --> C[CargoObject / Rigidbody]
     D[CargoDamageHandler] --> H[CargoHealth]
@@ -100,7 +100,7 @@ flowchart TD
     V --> C
     V --> H
     J --> EC
-    J -. 결과 이벤트 .-> U[PortfolioHud]
+    J -. 결과 이벤트 .-> U[DeliveryHud]
 ```
 
 > 핵심 호출·상태 조회·이벤트 흐름을 중심으로 단순화한 구조도입니다. 전체 참조 관계를 표현한 UML은 아닙니다.
@@ -110,8 +110,8 @@ flowchart TD
 | 입력·플레이어 | `GameplayInput`, `FirstPersonMover`, `PlayerHealth`, `PlayerStamina`: 입력, 시점과 이동, 체력 및 스태미나 |
 | 화물 | `CargoGrabber`, `CargoObject`, `CargoDefinition`, `CargoDamageHandler`, `CargoHealth`: 선택·운반, 물리 상태, 내구도·가치 |
 | 시설 | `ElevatorController`, `ElevatorDoor`, `ElevatorCondition`: 문 상태, 물리 이동, 시설 피해 |
-| 업무 | `DeliveryValidator`, `PortfolioJobSettings`, `PortfolioJob`: 적재 검증, 업무 상태 전이 및 정산 |
-| UI | `PortfolioHud`: 업무 시간과 진행 상태, 문 안내 및 정산 표시 |
+| 업무 | `DeliveryValidator`, `DeliveryJobSettings`, `DeliveryJobController`: 적재 검증, 업무 상태 전이 및 정산 |
+| UI | `DeliveryHud`: 업무 시간과 진행 상태, 문 안내 및 정산 표시 |
 
 ## 트러블슈팅
 
@@ -125,7 +125,7 @@ flowchart TD
 
 **검증:** 수정 전 재현 검사 4개 중 1개 실패. 수정 후 신규 회귀 검사 5개를 포함한 전체 74개 통과가 개발 기록에 남아 있습니다. 장애물이 없는 완전 개방 상태에서 닫힘 1.60초, 50% 개방 상태에서 0.82초를 측정했습니다. 기존 중앙에서 승인된 수동 요청 역시 1.60초였으므로 핵심 문제는 단순 속도 부족이 아니라 요청 승인 및 상태 처리였습니다.
 
-관련 코드: [`ElevatorController`](Assets/_Game/Scripts/Gameplay/ElevatorController.cs) · [`GameplayInput`](Assets/_Game/Scripts/Input/GameplayInput.cs) · [`PortfolioJob`](Assets/_Game/Scripts/Gameplay/PortfolioJob.cs) · [`PortfolioAlphaTests`](Assets/_Game/Tests/PlayMode/PortfolioAlphaTests.cs)
+관련 코드: [`ElevatorController`](Assets/_Game/Scripts/Gameplay/ElevatorController.cs) · [`GameplayInput`](Assets/_Game/Scripts/Input/GameplayInput.cs) · [`DeliveryJobController`](Assets/_Game/Scripts/Gameplay/DeliveryJobController.cs) · [`PortfolioAlphaTests`](Assets/_Game/Tests/PlayMode/PortfolioAlphaTests.cs)
 
 ### CASE 02. 복합 Collider 및 충돌 콜백의 중복 피해 (v0.1.1)
 
@@ -153,7 +153,8 @@ Unity Test Framework를 이용한 EditMode·PlayMode 테스트를 분리했습�
 | --- | ---: | ---: | ---: |
 | v0.1.0 Portfolio Alpha | 7/7 | 58/58 | 65/65 |
 | v0.1.1 Gameplay Balance | 7/7 | 62/62 | 69/69 |
-| **v0.1.2 Hotfix** | **7/7** | **67/67** | **74/74** |
+| v0.1.2 Hotfix | 7/7 | 67/67 | 74/74 |
+| **v0.1.3 Naming Refactor** | **7/7** | **67/67** | **74/74** |
 
 | 주요 검증 | 기록된 결과 |
 | --- | --- |
@@ -166,11 +167,13 @@ Unity Test Framework를 이용한 EditMode·PlayMode 테스트를 분리했습�
 
 테스트 소스: [EditMode](Assets/_Game/Tests/EditMode) · [PlayMode](Assets/_Game/Tests/PlayMode)
 
-**검증 범위:** 59.0초는 자동화 경로의 결과이며 일반 사용자 클리어 시간은 아닙니다. v0.1.2 배포 빌드의 실행 및 씬 초기화는 확인되었으나 실제 키보드·마우스 전 과정 플레이는 별도 수동 검수 대상입니다. 원본 테스트 XML과 Windows 실행 로그는 로컬에 보존되어 있으며 이 저장소에는 포함하지 않았습니다.
+**검증 범위:** 59.0초는 자동화 경로의 결과이며 일반 사용자 클리어 시간은 아닙니다. v0.1.3 로컬 빌드의 실행 및 씬 초기화는 확인되었으나 실제 키보드·마우스 전 과정 플레이는 별도 수동 검수 대상입니다. 원본 테스트 XML과 Windows 실행 로그는 로컬에 보존되어 있으며 이 저장소에는 포함하지 않았습니다.
 
 ## 실행 방법
 
 ### Windows 빌드
+
+현재 공개 버전은 v0.1.2이며, v0.1.3 Naming Refactor는 소스와 로컬 빌드에 반영했습니다.
 
 1. [v0.1.2 Release](https://github.com/KMG5779/IT-WILL-FIT/releases/tag/v0.1.2)의 Assets에서 Windows x64 ZIP 파일을 다운로드합니다.
 2. 전체 파일을 압축 해제하고 `IT WILL FIT.exe`를 실행합니다.

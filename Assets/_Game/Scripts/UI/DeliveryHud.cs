@@ -3,9 +3,9 @@ using UnityEngine.UI;
 
 namespace ItWillFit
 {
-    public sealed class PortfolioHud : MonoBehaviour
+    public sealed class DeliveryHud : MonoBehaviour
     {
-        [SerializeField] private PortfolioJob job;
+        [SerializeField] private DeliveryJobController job;
         [SerializeField] private ElevatorController elevator;
         [SerializeField] private ElevatorCondition condition;
         [SerializeField] private Text timer;
@@ -52,7 +52,7 @@ namespace ItWillFit
                 timer.text = $"{seconds / 60:00}:{seconds % 60:00}";
             }
 
-            if (job.ScheduleClosing && !closingAnnounced && job.State == PortfolioJobState.Working)
+            if (job.ScheduleClosing && !closingAnnounced && job.State == DeliveryJobState.Working)
             {
                 closingAnnounced = true;
                 timer.color = new Color(1f, .64f, .27f);
@@ -74,33 +74,33 @@ namespace ItWillFit
             if (job.Message != lastMessage)
             {
                 lastMessage = job.Message;
-                status.text = closingAnnounced && job.State == PortfolioJobState.Working
+                status.text = closingAnnounced && job.State == DeliveryJobState.Working
                     ? $"TIMED CLOSING ACTIVE\n{lastMessage}" : lastMessage;
             }
         }
 
-        private void ShowResult(PortfolioSettlement result)
+        private void ShowResult(DeliverySettlement result)
         {
             resultOverlay.SetActive(true);
             resultTitle.text = result.Outcome switch
             {
-                PortfolioOutcome.Delivered => "DELIVERY COMPLETE",
-                PortfolioOutcome.PartialDelivery => "PARTIAL DELIVERY",
+                DeliveryOutcome.Delivered => "DELIVERY COMPLETE",
+                DeliveryOutcome.PartialDelivery => "PARTIAL DELIVERY",
                 _ => "SHIFT FAILED"
             };
             resultTitle.color = result.Outcome switch
             {
-                PortfolioOutcome.Delivered => new Color(.7f, .93f, .66f),
-                PortfolioOutcome.PartialDelivery => new Color(1f, .76f, .4f),
+                DeliveryOutcome.Delivered => new Color(.7f, .93f, .66f),
+                DeliveryOutcome.PartialDelivery => new Color(1f, .76f, .4f),
                 _ => new Color(1f, .59f, .40f)
             };
             string reason = result.Outcome switch
             {
-                PortfolioOutcome.Delivered => "All cargo secured. Operator clear.",
-                PortfolioOutcome.PartialDelivery => $"Delivered {result.DeliveredCount}/{result.RequiredCount} items.",
-                PortfolioOutcome.TimeExpired => "The shift ran out of time.",
-                PortfolioOutcome.PlayerDown => "The operator is out of HP.",
-                PortfolioOutcome.CargoLost => "All required cargo was destroyed.",
+                DeliveryOutcome.Delivered => "All cargo secured. Operator clear.",
+                DeliveryOutcome.PartialDelivery => $"Delivered {result.DeliveredCount}/{result.RequiredCount} items.",
+                DeliveryOutcome.TimeExpired => "The shift ran out of time.",
+                DeliveryOutcome.PlayerDown => "The operator is out of HP.",
+                DeliveryOutcome.CargoLost => "All required cargo was destroyed.",
                 _ => "The elevator needs repairs."
             };
             resultDetails.text = $"{reason}\n\nBase pay     +${result.Pay:N0}\nCargo loss     −${result.CargoLoss:N0}\n" +

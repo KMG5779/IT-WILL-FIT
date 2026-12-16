@@ -1,5 +1,21 @@
 # IT WILL FIT 개발 진행 기록
 
+## v0.1.3 Naming Refactor · 배송 업무 타입 이름 정리
+
+- `PortfolioJob` → `DeliveryJobController`, `PortfolioJobSettings` → `DeliveryJobSettings`, `PortfolioJobState` → `DeliveryJobState`, `PortfolioOutcome` → `DeliveryOutcome`, `PortfolioSettlement` → `DeliverySettlement`, `PortfolioHud` → `DeliveryHud`. 두 열거형과 정산 구조체는 컨트롤러 파일 안에서 기존 선언 순서와 값을 유지합니다.
+- 스크립트 세 개와 기존 .meta를 함께 이동했습니다. 컨트롤러 GUID는 `8630e9fb086402b49a5a80ca307df41b`, 설정은 `75f379317e13d2144b4b257298315bea`, HUD는 `5933b542c2a01d34cb71e2f504ad9624`입니다. 기존 `PortfolioJob.asset`의 경로, 이름, GUID와 120초·60%·$300을 유지했습니다. 생성 메뉴는 `IT WILL FIT/Delivery Job`입니다.
+- `PortfolioAlpha.unity`의 클래스 식별자 두 줄과 설정 에셋의 한 줄만 수정했습니다. 프리팹 변경은 없습니다. 기존 GUID로 참조가 복원되어 추가 타입 이전 속성은 필요하지 않았습니다. Editor와 테스트의 타입 참조, 빌드 버전 및 출력 폴더도 갱신했습니다. 타입명·메뉴·버전 치환을 되돌려 비교하면 변경된 코드와 직렬화 데이터가 원본과 일치합니다.
+- Unity 6000.3.30f1에서 기존 v0.1.2와 동일한 이름의 EditMode 7/7, PlayMode 67/67이 통과했습니다. 건너뜀은 없습니다. 전량·부분 배송과 실패 정산, 완파, 안전 재개방, R 초기화를 확인했습니다. 자동 운반 6/6은 59.0초, 수동 닫힘은 완전 개방에서 1.60초, 절반 개방에서 0.82초였습니다.
+- 빌드 후 격리된 복사본에서 씬 9개(복구용 2개 포함)와 프리팹 12개를 열었습니다. Missing Script 0건이며 업무·HUD 참조와 설정값을 확인했습니다. 별도 PlayMode 검사로 HUD 시간·화물 수·배송 안내·자동 닫힘 경고·결과 화면·정산 문구를 확인했습니다. 이 일회성 검사는 기존 74개에 포함하지 않습니다.
+- Windows x64 배포본은 `Builds/IT-WILL-FIT-v0.1.3-Naming-Refactor-Windows-x64.zip`입니다. SHA-256은 `A65EEBA3194656B5E80566B0F5C448BB52CCE9E042BAC86E268FD6EDB9C142C3`입니다. 압축 해제 후 AMD64, Direct3D 11과 0.1.3 씬 시작을 확인했습니다. v0.1.0~v0.1.2 빌드와 검증 기록 574개 파일의 해시가 유지됐습니다.
+- 실행 결과는 로컬 `Logs/PortfolioAlpha-v0.1.3/`에 보관합니다. GitHub 공개 릴리스는 v0.1.2를 유지합니다. 남은 검수는 실제 Windows 키보드·마우스 완주와 화면 해상도별 HUD 가독성입니다.
+
+### VS Code IntelliSense 검증
+
+- 로컬 `ItWillFit.Runtime.csproj`의 컴파일 목록에 변경 전 스크립트 경로 세 개가 남아 있었습니다. C# 언어 서버 로그에서 새 배송 스크립트를 독립 파일로 처리한 기록을 확인했습니다. 로컬 경로 세 개를 수정하고 런타임 스크립트 24개가 모두 포함되는지 대조했습니다.
+- MSBuild 디자인 타임 검사를 통과했습니다. 별도 Roslyn 작업 공간에서 런타임 소스 24개와 참조 284개를 로드해 컴파일 오류 0건과 자동완성 후보 6개를 확인했습니다. 실제 VS Code 팝업은 수동 확인 항목입니다.
+- 스크립트 이동 후 같은 현상이 발생하면 Unity의 `Edit > Preferences > External Tools > Regenerate project files`로 프로젝트 파일을 다시 생성하고 VS Code에서 `Developer: Reload Window`를 실행합니다. Unity가 생성하는 솔루션과 프로젝트 파일은 버전 관리에서 제외합니다.
+
 ## v0.1.2 Hotfix · 수동 닫기와 배송 완료
 
 - 사용자가 v0.1.1 Windows 기본 수동 검수를 통과한 뒤 별도로 보고한 배송 요청 문제를 조사했습니다. 이전 버전에서도 중앙에서 승인한 요청은 1.60초에 닫혔습니다. 폭 4.7m 출입구의 중앙점과 카메라 간 거리로만 근접 여부를 판단해, 화물 6개를 싣고 중앙에서 오른쪽 2.2m, 문 앞 1.4m에 서면 요청이 거절됐습니다. 업무가 Working에 머물러 자동 목표를 계속 따랐습니다. 당시 사용자 위치와 입력 시점은 기록이 없어 같은 조건이었는지는 확인할 수 없습니다. [기존 코드에서 4건 중 1건 실패한 재현 결과](../Logs/PortfolioAlpha-v0.1.2/BeforeFix.xml)

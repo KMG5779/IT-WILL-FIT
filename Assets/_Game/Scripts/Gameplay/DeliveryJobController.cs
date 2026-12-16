@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace ItWillFit
 {
-    public enum PortfolioJobState { Briefing, Working, Closing, Settling, Completed, Failed, PartiallyCompleted }
-    public enum PortfolioOutcome { Delivered, TimeExpired, PlayerDown, ElevatorBroken, PartialDelivery, CargoLost }
+    public enum DeliveryJobState { Briefing, Working, Closing, Settling, Completed, Failed, PartiallyCompleted }
+    public enum DeliveryOutcome { Delivered, TimeExpired, PlayerDown, ElevatorBroken, PartialDelivery, CargoLost }
 
-    public readonly struct PortfolioSettlement
+    public readonly struct DeliverySettlement
     {
-        public readonly PortfolioOutcome Outcome;
+        public readonly DeliveryOutcome Outcome;
         public readonly int Pay;
         public readonly int CargoLoss;
         public readonly int RepairCost;
@@ -16,7 +16,7 @@ namespace ItWillFit
         public readonly int RequiredCount;
         public int Net => Pay - CargoLoss - RepairCost;
 
-        public PortfolioSettlement(PortfolioOutcome outcome, int pay, int cargoLoss, int repairCost,
+        public DeliverySettlement(DeliveryOutcome outcome, int pay, int cargoLoss, int repairCost,
             int deliveredCount, int requiredCount)
         {
             Outcome = outcome;
@@ -30,9 +30,9 @@ namespace ItWillFit
 
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(20)]
-    public sealed class PortfolioJob : MonoBehaviour
+    public sealed class DeliveryJobController : MonoBehaviour
     {
-        [SerializeField] private PortfolioJobSettings settings;
+        [SerializeField] private DeliveryJobSettings settings;
         [SerializeField] private GameplayInput input;
         [SerializeField] private CargoGrabber grabber;
         [SerializeField] private PlayerHealth playerHealth;
@@ -45,15 +45,15 @@ namespace ItWillFit
         private float stableTime;
         private float resumeAt;
 
-        public PortfolioJobState State { get; private set; }
-        public PortfolioSettlement? Result { get; private set; }
+        public DeliveryJobState State { get; private set; }
+        public DeliverySettlement? Result { get; private set; }
         public int Loaded { get; private set; }
         public int Destroyed { get; private set; }
         public int Required => validator.RequiredCount;
         public float TimeRemaining => Mathf.Max(0f, settings.TimeLimit - (float)elapsed);
         public bool ScheduleClosing => elapsed >= settings.TimeLimit * settings.ClosingStart;
         public string Message { get; private set; } = "Click the game to start the shift.";
-        public event Action<PortfolioSettlement> Finished;
+        public event Action<DeliverySettlement> Finished;
 
         private void OnEnable()
         {
@@ -71,16 +71,16 @@ namespace ItWillFit
 
         public void Begin()
         {
-            if (State != PortfolioJobState.Briefing)
+            if (State != DeliveryJobState.Briefing)
                 return;
-            State = PortfolioJobState.Working;
+            State = DeliveryJobState.Working;
             Message = "Load every item, leave the car, and press F at the door.";
             elevator.AllowHandlingDuringMotion(true);
         }
 
         public void RequestCompletion()
         {
-            if (State != PortfolioJobState.Working || Result.HasValue)
+            if (State != DeliveryJobState.Working || Result.HasValue)
                 return;
             if (!validator.PlayerIsOutside)
                 Message = "Step completely outside the elevator.";
@@ -96,36 +96,36 @@ namespace ItWillFit
             {
                 // 수동 배송은 즉시 0%를 지정하고 실제 이동은 기존 모터와 안전 검사에 맡긴다.
                 elevator.AllowHandlingDuringMotion(false);
-                State = PortfolioJobState.Closing;
+                State = DeliveryJobState.Closing;
                 Message = "Manual closing for delivery.";
             }
         }
 
         private void FixedUpdate()
         {
-            if (State == PortfolioJobState.Briefing && input.IsCursorCaptured)
+            if (State == DeliveryJobState.Briefing && input.IsCursorCaptured)
                 Begin();
-            if (State == PortfolioJobState.Briefing || Result.HasValue)
+            if (State == DeliveryJobState.Briefing || Result.HasValue)
                 return;
 
             elapsed += Time.fixedDeltaTime;
             Loaded = validator.CountLoaded();
             int destroyedNow = validator.CountDestroyed();
-            if (destroyedNow > Destroyed && State == PortfolioJobState.Working)
+            if (destroyedNow > Destroyed && State == DeliveryJobState.Working)
                 Message = "Cargo destroyed. Deliver the remaining items for partial pay.";
             Destroyed = destroyedNow;
             if (playerHealth.IsDepleted)
-                Finish(PortfolioOutcome.PlayerDown);
+                Finish(DeliveryOutcome.PlayerDown);
             else if (condition.IsBroken)
-                Finish(PortfolioOutcome.ElevatorBroken);
+                Finish(DeliveryOutcome.ElevatorBroken);
             else if (TimeRemaining <= .0001f)
-                Finish(PortfolioOutcome.TimeExpired);
+                Finish(DeliveryOutcome.TimeExpired);
             else if (Destroyed == Required)
-                Finish(PortfolioOutcome.CargoLost);
-            else if (State == PortfolioJobState.Closing || State == PortfolioJobState.Settling)
+                Finish(DeliveryOutcome.CargoLost);
+            else if (State == DeliveryJobState.Closing || State == DeliveryJobState.Settling)
                 CheckDelivery();
             // 수동 닫힘과 안정화 중에는 타이머만 진행하고 자동 목표를 쓰지 않는다.
-            else if (State == PortfolioJobState.Working && elapsed >= resumeAt && !condition.HasUnclearedPinch)
+            else if (State == DeliveryJobState.Working && elapsed >= resumeAt && !condition.HasUnclearedPinch)
                 elevator.TrySetTargetOpenRatio(settings.ScheduledOpening((float)elapsed));
         }
 
@@ -141,9 +141,9 @@ namespace ItWillFit
 
             if (elevator.State != ElevatorDoorState.Closed || elevator.ActualOpenRatio > .002f)
                 return;
-            if (State != PortfolioJobState.Settling)
+            if (State != DeliveryJobState.Settling)
             {
-                State = PortfolioJobState.Settling;
+                State = DeliveryJobState.Settling;
                 settlingTime = stableTime = 0f;
                 Message = "Checking that the cargo has settled.";
             }
@@ -151,7 +151,7 @@ namespace ItWillFit
             settlingTime += Time.fixedDeltaTime;
             stableTime = validator.CargoIsStable() ? stableTime + Time.fixedDeltaTime : 0f;
             if (stableTime >= 1f)
-                Finish(Destroyed == 0 ? PortfolioOutcome.Delivered : PortfolioOutcome.PartialDelivery);
+                Finish(Destroyed == 0 ? DeliveryOutcome.Delivered : DeliveryOutcome.PartialDelivery);
             else if (settlingTime >= 3f)
                 Retry("Cargo is still moving. Reposition it and retry.");
         }
@@ -167,27 +167,27 @@ namespace ItWillFit
 
         private void Retry(string message)
         {
-            State = PortfolioJobState.Working;
+            State = DeliveryJobState.Working;
             Message = message;
             resumeAt = (float)elapsed + 3f;
             elevator.AllowHandlingDuringMotion(true);
             elevator.TrySetTargetOpenRatio(1f);
         }
 
-        private void Finish(PortfolioOutcome outcome)
+        private void Finish(DeliveryOutcome outcome)
         {
-            bool delivered = outcome == PortfolioOutcome.Delivered || outcome == PortfolioOutcome.PartialDelivery;
+            bool delivered = outcome == DeliveryOutcome.Delivered || outcome == DeliveryOutcome.PartialDelivery;
             int pay = delivered ? settings.BasePay * Loaded / Required : 0;
-            var result = new PortfolioSettlement(outcome, pay, validator.CalculateCargoLoss(), condition.RepairCost,
+            var result = new DeliverySettlement(outcome, pay, validator.CalculateCargoLoss(), condition.RepairCost,
                 delivered ? Loaded : 0, Required);
             Result = result;
-            State = outcome == PortfolioOutcome.PartialDelivery ? PortfolioJobState.PartiallyCompleted :
-                delivered ? PortfolioJobState.Completed : PortfolioJobState.Failed;
+            State = outcome == DeliveryOutcome.PartialDelivery ? DeliveryJobState.PartiallyCompleted :
+                delivered ? DeliveryJobState.Completed : DeliveryJobState.Failed;
             elevator.AllowHandlingDuringMotion(false);
             input.SetGameplayEnabled(false);
             grabber.SetGrabbingAllowed(false);
             if (!delivered)
-                elevator.TrySetTargetOpenRatio(outcome == PortfolioOutcome.TimeExpired && validator.PlayerIsOutside ? 0f : 1f);
+                elevator.TrySetTargetOpenRatio(outcome == DeliveryOutcome.TimeExpired && validator.PlayerIsOutside ? 0f : 1f);
             Finished?.Invoke(result);
         }
     }

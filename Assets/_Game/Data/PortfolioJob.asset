@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 75f379317e13d2144b4b257298315bea, type: 3}
   m_Name: PortfolioJob
-  m_EditorClassIdentifier: ItWillFit.Runtime::ItWillFit.PortfolioJobSettings
+  m_EditorClassIdentifier: ItWillFit.Runtime::ItWillFit.DeliveryJobSettings
   timeLimit: 120
   closingStart: 0.6
   basePay: 300

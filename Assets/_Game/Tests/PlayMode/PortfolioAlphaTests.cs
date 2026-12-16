@@ -17,7 +17,7 @@ namespace ItWillFit.Tests
     {
         private const string ScenePath = "Assets/_Game/Scenes/PortfolioAlpha.unity";
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
-        private PortfolioJob job;
+        private DeliveryJobController job;
         private ElevatorController elevator;
         private ElevatorCondition condition;
         private DeliveryValidator validator;
@@ -28,7 +28,7 @@ namespace ItWillFit.Tests
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath,
                 new LoadSceneParameters(LoadSceneMode.Single));
-            job = Object.FindFirstObjectByType<PortfolioJob>();
+            job = Object.FindFirstObjectByType<DeliveryJobController>();
             elevator = Object.FindFirstObjectByType<ElevatorController>();
             condition = Object.FindFirstObjectByType<ElevatorCondition>();
             validator = Object.FindFirstObjectByType<DeliveryValidator>();
@@ -52,7 +52,7 @@ namespace ItWillFit.Tests
             WarpPlayer(new Vector3(0f, .04f, 1.2f));
             Assert.That(validator.PlayerIsOutside, Is.False);
             job.RequestCompletion();
-            Assert.That(job.State, Is.EqualTo(PortfolioJobState.Working));
+            Assert.That(job.State, Is.EqualTo(DeliveryJobState.Working));
 
             WarpPlayer(new Vector3(0f, .04f, -1.3f));
             yield return new WaitForSeconds(.8f);
@@ -63,14 +63,14 @@ namespace ItWillFit.Tests
             int resultEvents = 0;
             job.Finished += _ => resultEvents++;
             job.RequestCompletion();
-            Assert.That(job.State, Is.EqualTo(PortfolioJobState.Closing));
+            Assert.That(job.State, Is.EqualTo(DeliveryJobState.Closing));
             Assert.That(job.Result.HasValue, Is.False);
-            yield return WaitFor(() => job.State == PortfolioJobState.Settling);
+            yield return WaitFor(() => job.State == DeliveryJobState.Settling);
             Assert.That(elevator.State, Is.EqualTo(ElevatorDoorState.Closed));
             Assert.That(job.Result.HasValue, Is.False);
             yield return WaitFor(() => job.Result.HasValue);
-            PortfolioSettlement result = job.Result.Value;
-            Assert.That(result.Outcome, Is.EqualTo(PortfolioOutcome.Delivered));
+            DeliverySettlement result = job.Result.Value;
+            Assert.That(result.Outcome, Is.EqualTo(DeliveryOutcome.Delivered));
             Assert.That(result.Pay, Is.EqualTo(300));
             Assert.That(result.CargoLoss, Is.EqualTo(loss).And.GreaterThan(0));
             Assert.That(result.Net, Is.EqualTo(300 - loss));
@@ -102,8 +102,8 @@ namespace ItWillFit.Tests
                 typeof(GameplayInput).GetMethod("Update", Private).Invoke(input, null);
                 yield return WaitFor(() => SceneManager.GetActiveScene().handle != oldScene);
                 yield return null;
-                var restarted = Object.FindFirstObjectByType<PortfolioJob>();
-                Assert.That(restarted.State, Is.EqualTo(PortfolioJobState.Briefing));
+                var restarted = Object.FindFirstObjectByType<DeliveryJobController>();
+                Assert.That(restarted.State, Is.EqualTo(DeliveryJobState.Briefing));
                 Assert.That(restarted.Result.HasValue, Is.False);
                 Assert.That(restarted.TimeRemaining, Is.EqualTo(120f));
                 var resetDoor = Object.FindFirstObjectByType<ElevatorController>();
@@ -128,7 +128,7 @@ namespace ItWillFit.Tests
         {
             job.Begin();
             Assert.That(job.TimeRemaining, Is.EqualTo(120f).Within(.05f));
-            var settings = (PortfolioJobSettings)typeof(PortfolioJob).GetField("settings", Private).GetValue(job);
+            var settings = (DeliveryJobSettings)typeof(DeliveryJobController).GetField("settings", Private).GetValue(job);
             Assert.That(settings.ScheduledOpening(72f), Is.EqualTo(1f).Within(.0001f));
             Assert.That(settings.ScheduledOpening(96f), Is.EqualTo(.5f).Within(.0001f));
             Assert.That(settings.ScheduledOpening(120f), Is.Zero);
@@ -149,7 +149,7 @@ namespace ItWillFit.Tests
             job.Finished += _ => events++;
             SetElapsed(119.97);
             yield return WaitFor(() => job.Result.HasValue);
-            Assert.That(job.Result.Value.Outcome, Is.EqualTo(PortfolioOutcome.TimeExpired));
+            Assert.That(job.Result.Value.Outcome, Is.EqualTo(DeliveryOutcome.TimeExpired));
             Assert.That(job.Result.Value.Pay, Is.Zero);
             Assert.That(elevator.TargetOpenRatio, Is.Zero);
             yield return new WaitForFixedUpdate();
@@ -170,7 +170,7 @@ namespace ItWillFit.Tests
             WarpPlayer(new Vector3(0f, .04f, -1.3f));
             yield return new WaitForSeconds(.6f);
             job.RequestCompletion();
-            Assert.That(job.State, Is.EqualTo(PortfolioJobState.Working), "살아 있는 미적재 화물이 남아 있다");
+            Assert.That(job.State, Is.EqualTo(DeliveryJobState.Working), "살아 있는 미적재 화물이 남아 있다");
             Put("04 Dumbbell", .60f, .59f);
             yield return new WaitForSeconds(.65f);
             Assert.That(job.Loaded, Is.EqualTo(5));
@@ -179,9 +179,9 @@ namespace ItWillFit.Tests
             Assert.That(validator.CalculateCargoLoss(), Is.EqualTo(loss));
             job.RequestCompletion();
             yield return WaitFor(() => job.Result.HasValue);
-            Assert.That(job.State, Is.EqualTo(PortfolioJobState.PartiallyCompleted));
-            PortfolioSettlement result = job.Result.Value;
-            Assert.That(result.Outcome, Is.EqualTo(PortfolioOutcome.PartialDelivery));
+            Assert.That(job.State, Is.EqualTo(DeliveryJobState.PartiallyCompleted));
+            DeliverySettlement result = job.Result.Value;
+            Assert.That(result.Outcome, Is.EqualTo(DeliveryOutcome.PartialDelivery));
             Assert.That(result.DeliveredCount, Is.EqualTo(5));
             Assert.That(result.RequiredCount, Is.EqualTo(6));
             Assert.That(result.Pay, Is.EqualTo(250));
@@ -288,9 +288,9 @@ namespace ItWillFit.Tests
             while (!validator.CargoIsStable() && Time.time < settleDeadline)
                 yield return null;
             job.RequestCompletion();
-            Assert.That(job.State, Is.EqualTo(PortfolioJobState.Closing),
+            Assert.That(job.State, Is.EqualTo(DeliveryJobState.Closing),
                 $"{job.Message} | loaded {validator.CountLoaded()}, player {player.transform.position:F2}");
-            yield return WaitFor(() => job.Result.HasValue || job.State == PortfolioJobState.Working);
+            yield return WaitFor(() => job.Result.HasValue || job.State == DeliveryJobState.Working);
             if (!job.Result.HasValue)
                 foreach (var delivery in route)
                 {
@@ -298,7 +298,7 @@ namespace ItWillFit.Tests
                     Debug.Log($"Balance settle {delivery.Name}: speed={body.linearVelocity.magnitude:F3}, spin={body.angularVelocity.magnitude:F3}, sleeping={body.IsSleeping()}");
                 }
             Assert.That(job.Result.HasValue, Is.True, $"{job.Message} | loaded {validator.CountLoaded()}");
-            Assert.That(job.Result.Value.Outcome, Is.EqualTo(PortfolioOutcome.Delivered));
+            Assert.That(job.Result.Value.Outcome, Is.EqualTo(DeliveryOutcome.Delivered));
             Assert.That(job.TimeRemaining, Is.Positive);
             Debug.Log($"Balance route completed at {120f - job.TimeRemaining:F1}s; " +
                 $"HP {player.GetComponent<PlayerHealth>().CurrentHp}, stamina {player.GetComponent<PlayerStamina>().Current:F1}");
@@ -410,11 +410,11 @@ namespace ItWillFit.Tests
             // 구독된 배송 입력 경로를 그대로 호출한다. 배치 모드에서는 커서 잠금이 보장되지 않는다.
             var input = Object.FindFirstObjectByType<GameplayInput>();
             ((System.Action)typeof(GameplayInput).GetField("DoorTogglePressed", Private).GetValue(input)).Invoke();
-            Assert.That(job.State, Is.EqualTo(PortfolioJobState.Closing), job.Message);
+            Assert.That(job.State, Is.EqualTo(DeliveryJobState.Closing), job.Message);
             Assert.That(elevator.TargetOpenRatio, Is.Zero);
             Assert.That(elevator.ActualOpenRatio, Is.EqualTo(initial).Within(.001f));
             float previous = initial;
-            while (job.State == PortfolioJobState.Closing && Time.fixedTime - start < 2f)
+            while (job.State == DeliveryJobState.Closing && Time.fixedTime - start < 2f)
             {
                 yield return new WaitForFixedUpdate();
                 Assert.That(elevator.TargetOpenRatio, Is.Zero);
@@ -427,11 +427,11 @@ namespace ItWillFit.Tests
             Assert.That(duration, Is.EqualTo(initial * 2.35f / 1.5f).Within(.07f));
             Assert.That(elevator.State, Is.EqualTo(ElevatorDoorState.Closed));
             Assert.That(elevator.ActualOpenRatio, Is.LessThan(.002f));
-            Assert.That(job.State, Is.EqualTo(PortfolioJobState.Settling));
+            Assert.That(job.State, Is.EqualTo(DeliveryJobState.Settling));
             Assert.That(job.Result.HasValue, Is.False);
             yield return WaitFor(() => job.Result.HasValue);
             Assert.That(Time.fixedTime - start - duration, Is.GreaterThanOrEqualTo(.96f));
-            Assert.That(job.Result.Value.Outcome, Is.EqualTo(PortfolioOutcome.Delivered));
+            Assert.That(job.Result.Value.Outcome, Is.EqualTo(DeliveryOutcome.Delivered));
             Assert.That(job.Result.Value.Pay, Is.EqualTo(300));
         }
 
@@ -441,7 +441,7 @@ namespace ItWillFit.Tests
             yield return PrepareDelivery(-2.2f);
             WarpPlayer(new Vector3(0f, .04f, -4f));
             job.RequestCompletion();
-            Assert.That(job.State, Is.EqualTo(PortfolioJobState.Working));
+            Assert.That(job.State, Is.EqualTo(DeliveryJobState.Working));
             WarpPlayer(new Vector3(-2.2f, .04f, -1.5f));
             var input = Object.FindFirstObjectByType<GameplayInput>();
             var grabber = Object.FindFirstObjectByType<CargoGrabber>();
@@ -466,7 +466,7 @@ namespace ItWillFit.Tests
                 Assert.That(mouse.leftButton.isPressed, Is.True);
                 Assert.That(keyboard.fKey.wasPressedThisFrame, Is.False);
                 job.RequestCompletion();
-                Assert.That(job.State, Is.EqualTo(PortfolioJobState.Working));
+                Assert.That(job.State, Is.EqualTo(DeliveryJobState.Working));
                 InputSystem.QueueStateEvent(mouse, new MouseState());
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.F));
                 InputSystem.Update();
@@ -474,7 +474,7 @@ namespace ItWillFit.Tests
                 Assert.That(mouse.leftButton.wasReleasedThisFrame, Is.True);
                 typeof(GameplayInput).GetMethod("ReadGrabAndDelivery", Private).Invoke(input, new object[] { mouse, keyboard });
                 Assert.That(grabber.HeldCargo, Is.Null);
-                Assert.That(job.State, Is.EqualTo(PortfolioJobState.Closing), job.Message);
+                Assert.That(job.State, Is.EqualTo(DeliveryJobState.Closing), job.Message);
                 Assert.That(elevator.TargetOpenRatio, Is.Zero);
             }
             finally
@@ -496,12 +496,12 @@ namespace ItWillFit.Tests
             var obstacle = Object.Instantiate(GameObject.Find("Refrigerator"), new Vector3(0f, .025f, -.1f), Quaternion.identity);
             Physics.SyncTransforms();
             job.RequestCompletion();
-            Assert.That(job.State, Is.EqualTo(PortfolioJobState.Closing));
+            Assert.That(job.State, Is.EqualTo(DeliveryJobState.Closing));
             yield return WaitFor(() => elevator.State == ElevatorDoorState.Blocked);
             Assert.That(condition.RepairCost, Is.EqualTo(45));
             Assert.That(job.Result.HasValue, Is.False);
             job.RequestCompletion();
-            Assert.That(job.State, Is.EqualTo(PortfolioJobState.Working));
+            Assert.That(job.State, Is.EqualTo(DeliveryJobState.Working));
             yield return WaitFor(() => elevator.State == ElevatorDoorState.Open);
             Assert.That(elevator.ActualOpenRatio, Is.EqualTo(1f).Within(.001f));
             Object.Destroy(obstacle);
@@ -519,14 +519,14 @@ namespace ItWillFit.Tests
             SetElapsed(117);
             yield return new WaitForSeconds(1.7f);
             job.RequestCompletion();
-            yield return WaitFor(() => job.State == PortfolioJobState.Settling);
+            yield return WaitFor(() => job.State == DeliveryJobState.Settling);
             SetElapsed(119.99);
             yield return WaitFor(() => job.Result.HasValue);
-            Assert.That(job.Result.Value.Outcome, Is.EqualTo(PortfolioOutcome.TimeExpired));
+            Assert.That(job.Result.Value.Outcome, Is.EqualTo(DeliveryOutcome.TimeExpired));
             Assert.That(job.Result.Value.Pay, Is.Zero);
         }
 
-        private void SetElapsed(double time) => typeof(PortfolioJob).GetField("elapsed", Private).SetValue(job, time);
+        private void SetElapsed(double time) => typeof(DeliveryJobController).GetField("elapsed", Private).SetValue(job, time);
 
         private void WarpPlayer(Vector3 point)
         {

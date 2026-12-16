@@ -1658,7 +1658,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5933b542c2a01d34cb71e2f504ad9624, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ItWillFit.Runtime::ItWillFit.PortfolioHud
+  m_EditorClassIdentifier: ItWillFit.Runtime::ItWillFit.DeliveryHud
   job: {fileID: 1703294051}
   elevator: {fileID: 1811690042}
   condition: {fileID: 1811690043}
@@ -4617,7 +4617,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8630e9fb086402b49a5a80ca307df41b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ItWillFit.Runtime::ItWillFit.PortfolioJob
+  m_EditorClassIdentifier: ItWillFit.Runtime::ItWillFit.DeliveryJobController
   settings: {fileID: 11400000, guid: a1d96fed2a7032d42b000ecea70928a1, type: 2}
   input: {fileID: 1308751018}
   grabber: {fileID: 1308751017}

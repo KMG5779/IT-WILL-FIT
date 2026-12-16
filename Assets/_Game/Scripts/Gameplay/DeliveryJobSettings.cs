@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace ItWillFit
 {
-    [CreateAssetMenu(menuName = "IT WILL FIT/Portfolio Job")]
-    public sealed class PortfolioJobSettings : ScriptableObject
+    [CreateAssetMenu(menuName = "IT WILL FIT/Delivery Job")]
+    public sealed class DeliveryJobSettings : ScriptableObject
     {
         [SerializeField, Min(1f)] private float timeLimit = 120f;
         [SerializeField, Range(0f, .95f)] private float closingStart = .6f;

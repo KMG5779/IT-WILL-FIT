@@ -16,7 +16,7 @@ namespace ItWillFit.Editor
         private const string Prototype = "Assets/_Game/Scenes/CargoFirstPersonPrototype.unity";
         private const string ScenePath = "Assets/_Game/Scenes/PortfolioAlpha.unity";
         private const string SettingsPath = "Assets/_Game/Data/PortfolioJob.asset";
-        private const string DefaultBuild = "Builds/PortfolioAlpha-v0.1.2/IT WILL FIT.exe";
+        private const string DefaultBuild = "Builds/PortfolioAlpha-v0.1.3/IT WILL FIT.exe";
         private static readonly Color Ink = new(.055f, .075f, .085f, .96f);
         private static readonly Color Paper = new(.89f, .94f, .93f);
         private static readonly Color Signal = new(.98f, .76f, .39f);
@@ -30,7 +30,7 @@ namespace ItWillFit.Editor
             string previousVersion = PlayerSettings.bundleVersion;
             try
             {
-                PlayerSettings.bundleVersion = "0.1.2";
+                PlayerSettings.bundleVersion = "0.1.3";
                 var options = new BuildPlayerOptions
                 {
                     scenes = new[] { ScenePath },
@@ -54,10 +54,10 @@ namespace ItWillFit.Editor
         {
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null)
                 return;
-            PortfolioJobSettings settings = AssetDatabase.LoadAssetAtPath<PortfolioJobSettings>(SettingsPath);
+            DeliveryJobSettings settings = AssetDatabase.LoadAssetAtPath<DeliveryJobSettings>(SettingsPath);
             if (settings == null)
             {
-                settings = ScriptableObject.CreateInstance<PortfolioJobSettings>();
+                settings = ScriptableObject.CreateInstance<DeliveryJobSettings>();
                 AssetDatabase.CreateAsset(settings, SettingsPath);
             }
             if (!AssetDatabase.CopyAsset(Prototype, ScenePath))
@@ -80,7 +80,7 @@ namespace ItWillFit.Editor
             }
         }
 
-        private static void Configure(Scene scene, PortfolioJobSettings settings)
+        private static void Configure(Scene scene, DeliveryJobSettings settings)
         {
             GameObject lift = Root(scene, "Elevator Test Area");
             GameObject player = Root(scene, "Player");
@@ -104,7 +104,7 @@ namespace ItWillFit.Editor
 
             var unit = new GameObject("Training shift");
             var validator = unit.AddComponent<DeliveryValidator>();
-            var job = unit.AddComponent<PortfolioJob>();
+            var job = unit.AddComponent<DeliveryJobController>();
             var condition = lift.AddComponent<ElevatorCondition>();
             string[] manifest = { "01 SmallBox", "02 LargeBox", "03 Drum", "04 Dumbbell", "Desk", "Refrigerator" };
             Transform staging = Root(scene, "Cargo").transform;
@@ -134,7 +134,7 @@ namespace ItWillFit.Editor
             CreateHud(controls.transform, job, elevator, condition);
         }
 
-        private static void CreateHud(Transform canvas, PortfolioJob job, ElevatorController elevator, ElevatorCondition condition)
+        private static void CreateHud(Transform canvas, DeliveryJobController job, ElevatorController elevator, ElevatorCondition condition)
         {
             Vector2 topLeft = new(0f, 1f);
             RectTransform panel = Rect(canvas, "Shift HUD", topLeft, topLeft, new Vector2(24f, -24f), new Vector2(452f, 217f));
@@ -163,7 +163,7 @@ namespace ItWillFit.Editor
 
             var audio = panel.gameObject.AddComponent<AudioSource>();
             audio.playOnAwake = false;
-            SetReferences(panel.gameObject.AddComponent<PortfolioHud>(), ("job", job), ("elevator", elevator),
+            SetReferences(panel.gameObject.AddComponent<DeliveryHud>(), ("job", job), ("elevator", elevator),
                 ("condition", condition), ("timer", timer), ("progress", progress), ("status", status),
                 ("resultOverlay", overlay.gameObject), ("resultTitle", title), ("resultDetails", details), ("warningSource", audio));
         }
