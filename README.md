@@ -8,7 +8,7 @@
 ![Version](https://img.shields.io/badge/Version-v0.1.3-555555)
 ![Tests](https://img.shields.io/badge/Tests-74%2F74%20passed-22863A)
 
-**[Windows x64 다운로드 (v0.1.3)](https://github.com/KMG5779/IT-WILL-FIT/releases/tag/v0.1.3)** · [핵심 기술](#핵심-기술-구현) · [트러블슈팅](#트러블슈팅) · [테스트 결과](#테스트-및-검증)
+**[Windows x64 다운로드 (v0.1.3)](https://github.com/KMG5779/IT-WILL-FIT/releases/tag/v0.1.3)** · [핵심 기술](#핵심-기술-구현) · [트러블슈팅](#트러블슈팅) · [테스트 결과](#테스트-및-검증) · [아키텍처](Docs/ARCHITECTURE.md) · [기술 상세](Docs/TECHNICAL_DETAILS.md)
 
 ![IT WILL FIT 실제 플레이 — 화물 운반 및 적재](Docs/Media/gameplay.gif)
 
@@ -255,6 +255,9 @@ git clone https://github.com/KMG5779/IT-WILL-FIT.git
 
 | 문서 | 내용 |
 | --- | --- |
+| [시스템 아키텍처](Docs/ARCHITECTURE.md) | 클래스 책임, 실행 흐름, 상태 전이 및 설계 한계 |
+| [핵심 기술 상세](Docs/TECHNICAL_DETAILS.md) | 물리 제어, 피해 집계, 적재 판정, 안전 제어 및 트러블슈팅 |
+| [테스트 및 검증 기록](Docs/TEST_RESULTS.md) | 자동화 테스트 결과 요약, 실제 플레이 및 재현 절차 |
 | [게임 디자인 문서 (GDD)](Docs/IT_WILL_FIT_GDD.md) | 게임 규칙, 밸런스, 장기 성장 및 콘텐츠 기획 |
 | [개발 기록](Docs/DEVELOPMENT_LOG.md) | 단계별 구현, 문제 분석, 테스트 및 빌드 기록 |
 | [AGENTS.md](AGENTS.md) | 개발 원칙과 AI 코딩 작업 범위 |
