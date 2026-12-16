@@ -8,7 +8,7 @@
 ![Version](https://img.shields.io/badge/Version-v0.1.3-555555)
 ![Tests](https://img.shields.io/badge/Tests-74%2F74%20passed-22863A)
 
-**[Windows x64 다운로드 (v0.1.2)](https://github.com/KMG5779/IT-WILL-FIT/releases/tag/v0.1.2)** · [핵심 기술](#핵심-기술-구현) · [트러블슈팅](#트러블슈팅) · [테스트 결과](#테스트-및-검증)
+**[Windows x64 다운로드 (v0.1.3)](https://github.com/KMG5779/IT-WILL-FIT/releases/tag/v0.1.3)** · [핵심 기술](#핵심-기술-구현) · [트러블슈팅](#트러블슈팅) · [테스트 결과](#테스트-및-검증)
 
 <!-- 실제 플레이 GIF 촬영 후 이 위치에 삽입:
 ![IT WILL FIT Gameplay](Docs/Media/gameplay.gif)
@@ -173,9 +173,9 @@ Unity Test Framework를 이용한 EditMode·PlayMode 테스트를 분리했습�
 
 ### Windows 빌드
 
-현재 공개 버전은 v0.1.2이며, v0.1.3 Naming Refactor는 소스와 로컬 빌드에 반영했습니다.
+현재 공개 버전은 v0.1.3이며, v0.1.3 Naming Refactor는 소스와 로컬 빌드에 반영했습니다.
 
-1. [v0.1.2 Release](https://github.com/KMG5779/IT-WILL-FIT/releases/tag/v0.1.2)의 Assets에서 Windows x64 ZIP 파일을 다운로드합니다.
+1. [v0.1.3 Release](https://github.com/KMG5779/IT-WILL-FIT/releases/tag/v0.1.3)의 Assets에서 Windows x64 ZIP 파일을 다운로드합니다.
 2. 전체 파일을 압축 해제하고 `IT WILL FIT.exe`를 실행합니다.
 3. 화면을 클릭해 조작을 시작합니다.
 
