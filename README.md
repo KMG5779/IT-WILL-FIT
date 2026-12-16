@@ -10,9 +10,9 @@
 
 **[Windows x64 다운로드 (v0.1.3)](https://github.com/KMG5779/IT-WILL-FIT/releases/tag/v0.1.3)** · [핵심 기술](#핵심-기술-구현) · [트러블슈팅](#트러블슈팅) · [테스트 결과](#테스트-및-검증)
 
-<!-- 실제 플레이 GIF 촬영 후 이 위치에 삽입:
-![IT WILL FIT Gameplay](Docs/Media/gameplay.gif)
--->
+![IT WILL FIT 실제 플레이 — 화물 운반 및 적재](Docs/Media/gameplay.gif)
+
+*실제 Windows 빌드 플레이 화면*
 
 ## 프로젝트 개요
 
@@ -40,6 +40,20 @@
 - **시간 압박:** 120초 중 72초가 경과하면 문이 서서히 닫힙니다. 승인된 수동 닫기 요청은 자동 닫힘보다 우선합니다.
 - **성공 / 부분 배송 / 실패:** 최초 6개 화물을 모두 배송하면 완전 성공, 일부 완파 후 생존 화물을 모두 배송하면 부분 배송입니다. 시간 초과, 플레이어 또는 시설 내구도 소진, 전량 완파 시 실패합니다.
 - **정산:** 배송 수에 따른 기본 보수에서 화물 가치 손실과 시설 수리비를 차감합니다. 전량 배송 기본 보수는 $300, 5개 배송 기본 보수는 $250입니다.
+
+## 스크린샷
+
+| 게임 환경 | 화물 선택 및 운반 |
+| --- | --- |
+| ![게임 환경](Docs/Media/screenshots/overview.jpg) | ![화물 선택 및 운반](Docs/Media/screenshots/cargo-grabbing.jpg) |
+
+| 화물 회전 | 엘리베이터 적재 |
+| --- | --- |
+| ![화물 회전](Docs/Media/screenshots/cargo-rotation.jpg) | ![엘리베이터 적재](Docs/Media/screenshots/cargo-loading.jpg) |
+
+| 배송 성공 및 정산 | 업무 실패 및 재시작 |
+| --- | --- |
+| ![배송 성공 및 정산](Docs/Media/screenshots/delivery-result.jpg) | ![업무 실패 및 재시작](Docs/Media/screenshots/failure-result.jpg) |
 
 ## 핵심 기술 구현
 
@@ -73,12 +87,12 @@
 
 ### 4. 적재 검증 및 업무 상태 관리
 
-관련 코드: [`DeliveryValidator`](Assets/_Game/Scripts/Gameplay/DeliveryValidator.cs) · [`DeliveryJobController`](Assets/_Game/Scripts/Gameplay/DeliveryJobController.cs) · [`DeliveryJobSettings`](Assets/_Game/Scripts/Gameplay/DeliveryJobSettings.cs) · [`DeliveryHud`](Assets/_Game/Scripts/UI/DeliveryHud.cs)
+관련 코드: [`DeliveryValidator`](Assets/_Game/Scripts/Gameplay/DeliveryValidator.cs) · [`DeliveryJobController`](Assets/_Game/Scripts/Gameplay/DeliveryJobController.cs) · [`DeliveryJobSettings`](Assets/_Game/Scripts/Gameplay/DeliveryJobSettings.cs)
 
 - 단순 Trigger 겹침으로 배송을 인정하지 않고, 각 화물의 Collider 전체 범위가 적재 볼륨 내부에 있는지 검사합니다.
 - BoxCollider의 중심과 축별 범위를 적재 볼륨의 로컬 좌표계로 변환하여 회전된 복합 화물을 검사합니다. 비박스 Collider는 월드 AABB를 투영하여 보수적으로 판정합니다.
 - 플레이어의 객실 외부 위치, 실제 문 닫힘, 화물 선속도 및 각속도 기준의 연속 1초 안정화를 확인한 후 결과를 확정합니다.
-- `DeliveryJobState`로 업무 흐름을 관리하고, `DeliverySettlement` 읽기 전용 구조체에 `DeliveryOutcome`과 배송 수, 보수, 손실 및 수리비를 보존합니다.
+- `DeliveryJobState`로 업무 흐름을 관리하고, `DeliverySettlement` 읽기 전용 구조체로 배송 수, 보수, 손실 및 수리비를 결과에 보존합니다.
 
 ## 시스템 구조
 
@@ -111,7 +125,7 @@ flowchart TD
 | 화물 | `CargoGrabber`, `CargoObject`, `CargoDefinition`, `CargoDamageHandler`, `CargoHealth`: 선택·운반, 물리 상태, 내구도·가치 |
 | 시설 | `ElevatorController`, `ElevatorDoor`, `ElevatorCondition`: 문 상태, 물리 이동, 시설 피해 |
 | 업무 | `DeliveryValidator`, `DeliveryJobSettings`, `DeliveryJobController`: 적재 검증, 업무 상태 전이 및 정산 |
-| UI | `DeliveryHud`: 업무 시간과 진행 상태, 문 안내 및 정산 표시 |
+| UI | [`DeliveryHud`](Assets/_Game/Scripts/UI/DeliveryHud.cs): 업무 시간과 진행 상태, 문 안내 및 정산 표시 |
 
 ## 트러블슈팅
 
@@ -164,16 +178,34 @@ Unity Test Framework를 이용한 EditMode·PlayMode 테스트를 분리했습�
 | 적재 검증, 전량·부분 배송, 시간 초과 | 통과 |
 | 문 안전 재개방 및 R 재시작 | 통과 |
 | Windows x64 빌드 및 독립 실행 씬 초기화 | 성공 |
+| v0.1.3 Scene 9개 및 Prefab 12개 참조 검사 | Missing Script 0건 |
+| v0.1.3 업무 및 HUD 직렬화 참조 19개 | 정상 |
 
 테스트 소스: [EditMode](Assets/_Game/Tests/EditMode) · [PlayMode](Assets/_Game/Tests/PlayMode)
 
-**검증 범위:** 59.0초는 자동화 경로의 결과이며 일반 사용자 클리어 시간은 아닙니다. v0.1.3 로컬 빌드의 실행 및 씬 초기화는 확인되었으나 실제 키보드·마우스 전 과정 플레이는 별도 수동 검수 대상입니다. 원본 테스트 XML과 Windows 실행 로그는 로컬에 보존되어 있으며 이 저장소에는 포함하지 않았습니다.
+### 실제 플레이 검증
+
+촬영한 Windows 빌드의 정상 배송 결과입니다.
+
+| 항목 | 결과 |
+| --- | ---: |
+| 배송 완료 화물 | 6/6 |
+| 남은 시간 | 01:15 |
+| 업무 소요 시간 (HUD 기준) | 약 45초 |
+| 플레이어 HP | 40/40 |
+| 시설 내구도 | 100/100 |
+| 기본 보수 | $300 |
+| 화물 손실액 | $2 |
+| 시설 수리비 | $0 |
+| **최종 순수익** | **$298** |
+
+[실제 배송 성공 화면](Docs/Media/screenshots/delivery-result.jpg)
+
+**검증 범위:** 자동화 배송 59.0초와 실제 플레이 약 45초는 서로 다른 검증 결과입니다. v0.1.3의 자동화 테스트 및 Unity 참조 검사 결과는 개발 기록과 작업 보고에 근거하며, 플레이 영상에서는 정상 배송·업무 실패·재시작을 확인했습니다. 모든 수동 검수 항목 및 해상도별 HUD 검증이 완료되었다는 의미는 아닙니다. 원본 테스트 XML과 Windows 실행 로그는 로컬에 보존되어 있습니다.
 
 ## 실행 방법
 
 ### Windows 빌드
-
-현재 공개 버전은 v0.1.3이며, v0.1.3 Naming Refactor는 소스와 로컬 빌드에 반영했습니다.
 
 1. [v0.1.3 Release](https://github.com/KMG5779/IT-WILL-FIT/releases/tag/v0.1.3)의 Assets에서 Windows x64 ZIP 파일을 다운로드합니다.
 2. 전체 파일을 압축 해제하고 `IT WILL FIT.exe`를 실행합니다.
@@ -203,6 +235,21 @@ git clone https://github.com/KMG5779/IT-WILL-FIT.git
 | 마우스 휠 / Alt + 휠 | 운반 거리 / 높이 조절 |
 | F | 객실 밖에서 배송 요청 및 수동 문 닫기 |
 | Esc / R | 커서 해제 / 업무 재시작 |
+
+## v0.1.3 네이밍 리팩터링
+
+게임 내부 시스템의 책임을 명확히 표현하기 위해 제작 목적을 나타내던 `Portfolio` 접두사를 배송 도메인에 맞게 변경했습니다.
+
+| 기존 타입 (v0.1.2) | 현재 타입 (v0.1.3) |
+| --- | --- |
+| `PortfolioJob` | `DeliveryJobController` |
+| `PortfolioJobSettings` | `DeliveryJobSettings` |
+| `PortfolioJobState` | `DeliveryJobState` |
+| `PortfolioOutcome` | `DeliveryOutcome` |
+| `PortfolioSettlement` | `DeliverySettlement` |
+| `PortfolioHud` | `DeliveryHud` |
+
+기존 `.meta` GUID, 직렬화 필드, Enum 값 및 게임플레이 동작을 유지했습니다. 기존 74개 자동화 테스트를 모두 재실행했으며, 특정 배포 검증을 위한 `PortfolioAlphaTests` 및 `PortfolioAlphaBuild`의 이름은 유지했습니다.
 
 ## 개발 기록 및 작업 범위
 
